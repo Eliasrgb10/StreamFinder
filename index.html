@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamFinder — Filme & Serien auf allen Streaming-Diensten finden</title>
+  <meta name="description" content="Finde Filme, Serien und ähnliche Titel per Name oder kurzer Beschreibung – mit direkten Links zu allen Streaming-Diensten." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f5b942'/%3E%3Cstop offset='1' stop-color='%23ff7a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230d111a'/%3E%3Cpath d='M11 8.5v15l12.5-7.5z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-aurora" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand" id="brandHome" aria-label="StreamFinder Startseite" data-i18n-aria="brandHomeAria">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="9" fill="url(#sfGrad)" />
+            <path d="M12.5 10.2c0-.7.76-1.13 1.36-.77l9.2 5.8a.9.9 0 0 1 0 1.54l-9.2 5.8a.9.9 0 0 1-1.36-.77V10.2z" fill="#090b10" />
+            <defs>
+              <linearGradient id="sfGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#f7c85c" />
+                <stop offset="1" stop-color="#f08238" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">Stream<span>Finder</span></span>
+      </a>
+
+      <!-- Segmented Mode Tabs -->
+      <nav class="main-tabs" role="tablist" aria-label="Suchmodus" data-i18n-aria="ariaSearchMode">
+        <button class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-title" id="tab-title" data-tab="title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span data-i18n="tabTitle">Titel-Suche</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-description" id="tab-description" data-tab="description">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+          <span data-i18n="tabDescription">Nach Beschreibung</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-watchlist" id="tab-watchlist" data-tab="watchlist">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span data-i18n="tabWatchlist">Merkliste</span>
+          <span class="tab-badge" id="watchlistBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="header-actions">
+        <div class="locale-picker" id="localePicker">
+          <button type="button" class="locale-btn" id="localeBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="localeMenu" title="Sprache &amp; Streaming-Region" data-i18n-title="localeBtnTitle">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span id="localeBtnLabel">DE</span>
+            <svg class="locale-caret" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="locale-menu" id="localeMenu" role="menu" hidden>
+            <div class="locale-menu-section">
+              <div class="locale-menu-heading" data-i18n="localeLanguageHeading">Sprache / Language</div>
+              <div class="locale-lang-switch" role="group">
+                <button type="button" class="locale-lang-btn is-active" data-set-lang="de">Deutsch</button>
+                <button type="button" class="locale-lang-btn" data-set-lang="en">English</button>
+              </div>
+            </div>
+            <div class="locale-menu-divider"></div>
+            <div class="locale-menu-section">
+              <div class="locale-menu-heading" data-i18n="localeRegionHeading">Streaming-Region</div>
+              <button type="button" class="locale-region-btn is-active" role="menuitemradio" aria-checked="true" data-set-country="DE">
+                <span class="locale-code">DE</span>
+                <span class="locale-name">Deutschland</span>
+                <span class="locale-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="locale-region-btn" role="menuitemradio" aria-checked="false" data-set-country="AT">
+                <span class="locale-code">AT</span>
+                <span class="locale-name">Österreich</span>
+                <span class="locale-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="locale-region-btn" role="menuitemradio" aria-checked="false" data-set-country="CH">
+                <span class="locale-code">CH</span>
+                <span class="locale-name">Schweiz</span>
+                <span class="locale-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="locale-region-btn" role="menuitemradio" aria-checked="false" data-set-country="US">
+                <span class="locale-code">US</span>
+                <span class="locale-name">United States</span>
+                <span class="locale-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="locale-region-btn" role="menuitemradio" aria-checked="false" data-set-country="GB">
+                <span class="locale-code">GB</span>
+                <span class="locale-name">United Kingdom</span>
+                <span class="locale-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" id="myServicesBtn" title="Meine Streaming-Dienste verwalten" aria-label="Meine Streaming-Dienste" data-i18n-title="myServicesTitle" data-i18n-aria="myServicesTitle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <span class="dot-indicator" id="myServicesDot" hidden></span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="Einstellungen" aria-label="Einstellungen" data-i18n-title="settingsTitle" data-i18n-aria="settingsTitle">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <!-- TAB 1: TITLE SEARCH -->
+    <section id="panel-title" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-title">
+      <div class="hero">
+        <p class="hero-eyebrow" data-i18n="heroEyebrow">Alle Dienste. Ein Ort. Direkt verlinkt.</p>
+        <h1 data-i18n-html="heroH1">Wo läuft dein nächster <span>Film</span> oder deine nächste <span>Serie</span>?</h1>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">Durchsuche Netflix, Prime Video, Disney+, Apple TV, WOW, ARD/ZDF Mediathek und viele mehr – mit direkten Links zum Stream.</p>
+
+        <form id="titleSearchForm" class="search-bar" role="search" autocomplete="off">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+          <input
+            type="search"
+            id="titleSearchInput"
+            placeholder="Film oder Serie suchen (z. B. Inception, Dark, Dune) …"
+            data-i18n-placeholder="searchPlaceholder"
+            aria-label="Film- oder Serientitel suchen"
+            data-i18n-aria="searchAria"
+            autofocus
+          />
+          <button type="button" class="clear-input-btn" id="clearTitleBtn" aria-label="Suche leeren" data-i18n-aria="clearSearchAria" hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <button type="submit" class="primary-btn" data-i18n="findBtn">Finden</button>
+          <div class="kbd-hint" aria-hidden="true">/</div>
+        </form>
+
+        <!-- Quick Trend Searches -->
+        <div class="quick-chips" id="quickSearchChips" aria-label="Schnellsuche">
+          <span class="chips-label" data-i18n="quickLabel">Schnellsuche:</span>
+          <button type="button" class="chip" data-quick="Inception">Inception</button>
+          <button type="button" class="chip" data-quick="Dark">Dark</button>
+          <button type="button" class="chip" data-quick="Breaking Bad">Breaking Bad</button>
+          <button type="button" class="chip" data-quick="Dune">Dune</button>
+          <button type="button" class="chip" data-quick="Attack on Titan">Attack on Titan</button>
+          <button type="button" class="chip" data-quick="Der Herr der Ringe" data-i18n="quickLotrLabel">Herr der Ringe</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filters-wrap">
+        <div class="filter-row">
+          <div class="pill-group" role="group" aria-label="Typ filtern" id="typeFilters">
+            <button type="button" class="pill is-active" data-type="ALL" data-i18n="filterAll">Alle</button>
+            <button type="button" class="pill" data-type="MOVIE" data-i18n="filterMovies">Filme</button>
+            <button type="button" class="pill" data-type="SHOW" data-i18n="filterShows">Serien</button>
+          </div>
+          <div class="pill-group" role="group" aria-label="Verfügbarkeit filtern" id="offerFilters">
+            <button type="button" class="pill is-active" data-offer="ALL" data-i18n="filterAllOffers">Alle Angebote</button>
+            <button type="button" class="pill" data-offer="FLATRATE" data-i18n="filterFlatrate">Abo / Flatrate</button>
+            <button type="button" class="pill" data-offer="FREE" data-i18n="filterFree">Kostenlos</button>
+            <button type="button" class="pill" data-offer="RENT" data-i18n="filterRent">Leihen</button>
+            <button type="button" class="pill" data-offer="BUY" data-i18n="filterBuy">Kaufen</button>
+          </div>
+          <button type="button" class="pill pill-accent" id="onlyMyServicesToggle" hidden>
+            <span data-i18n="onlyMyServices">Nur meine Dienste</span>
+          </button>
+        </div>
+
+        <div class="provider-strip" id="providerFilterStrip" aria-label="Streaming-Dienst filtern"></div>
+      </div>
+
+      <!-- Results Header -->
+      <div class="section-head">
+        <div>
+          <h2 id="titleSectionHeading">Gerade beliebt in Deutschland</h2>
+          <p class="section-meta" id="titleSectionMeta">Live-Streaming-Verfügbarkeit über JustWatch</p>
+        </div>
+        <button type="button" class="ghost-btn" id="resetFiltersBtn" data-i18n="resetFilters" hidden>Filter zurücksetzen</button>
+      </div>
+
+      <div id="titleStatusBanner" class="status-banner" hidden></div>
+      <div id="titleResultsGrid" class="results-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 2: DESCRIPTION SEARCH -->
+    <section id="panel-description" class="tab-panel" role="tabpanel" aria-labelledby="tab-description" hidden>
+      <div class="hero hero-desc">
+        <p class="hero-eyebrow">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/></svg>
+          <span data-i18n="descEyebrow">Intelligente Handlungssuche</span>
+        </p>
+        <h1 data-i18n-html="descH1">Du kennst den Namen nicht? <span>Beschreibe</span> ihn einfach.</h1>
+        <p class="hero-subtitle" data-i18n="descSubtitle">Schreibe kurz, worum es geht – Charaktere, Handlung, Ort oder eine Szene. StreamFinder durchsucht Film- &amp; Serien-Handlungen und zeigt dir sofort, wo du den Titel streamen kannst.</p>
+
+        <form id="descSearchForm" class="desc-card" autocomplete="off">
+          <textarea
+            id="descSearchInput"
+            rows="3"
+            placeholder="z. B. „Ein Dieb dringt in die Träume anderer Menschen ein, um Gedanken zu stehlen oder einzupflanzen“ …"
+            data-i18n-placeholder="descPlaceholder"
+            aria-label="Kurze Beschreibung des Films oder der Serie"
+            data-i18n-aria="descAria"
+          ></textarea>
+          <div class="desc-card-footer">
+            <div class="desc-type-select" role="group" aria-label="Gesuchter Typ" data-i18n-aria="ariaDescType">
+              <button type="button" class="mini-pill is-active" data-desc-type="ALL" data-i18n="descTypeAll">Alles</button>
+              <button type="button" class="mini-pill" data-desc-type="MOVIE" data-i18n="descTypeMovie">Nur Filme</button>
+              <button type="button" class="mini-pill" data-desc-type="SHOW" data-i18n="descTypeShow">Nur Serien</button>
+            </div>
+            <div class="desc-submit-wrap">
+              <span class="ai-status-pill" id="aiStatusPill">Wikipedia + Live-Suche</span>
+              <button type="submit" class="primary-btn" id="descSubmitBtn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <span data-i18n="descSubmitBtn">Titel finden</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="example-prompts" id="examplePromptsContainer" aria-label="Beispiel-Beschreibungen" data-i18n-aria="ariaExamples"></div>
+      </div>
+
+      <!-- Progress / Search trace -->
+      <div id="descSearchTrace" class="search-trace" hidden></div>
+
+      <div class="section-head" id="descResultsHead" hidden>
+        <div>
+          <h2 id="descSectionHeading">Beste Treffer zu deiner Beschreibung</h2>
+          <p class="section-meta" id="descSectionMeta"></p>
+        </div>
+      </div>
+
+      <div id="descResultsList" class="desc-results-list" aria-live="polite"></div>
+
+      <!-- Empty / Hint state before searching -->
+      <div id="descIntroTips" class="tips-grid">
+        <article class="tip-card">
+          <span class="tip-num">01</span>
+          <h3 data-i18n="tip1Title">Schlüsselwörter wirken Wunder</h3>
+          <p data-i18n="tip1Body">Nenne markante Details wie Beruf, Ort, Plot-Twist, eine besondere Fähigkeit oder Namen aus der Erinnerung.</p>
+        </article>
+        <article class="tip-card">
+          <span class="tip-num">02</span>
+          <h3 data-i18n="tip2Title">Deutsch &amp; Englisch gemischt</h3>
+          <p data-i18n="tip2Body">Die Suche prüft automatisch deutsche und englische Film- &amp; Serienseiten parallel und gleicht sie direkt mit Live-Streaming-Daten ab.</p>
+        </article>
+        <article class="tip-card">
+          <span class="tip-num">03</span>
+          <h3 data-i18n="tip3Title">Optional mit KI-Boost</h3>
+          <p data-i18n="tip3Body">Funktioniert komplett ohne API-Key. Für noch vagere „Wie heißt nochmal der Film…“-Fragen kannst du in den Einstellungen optional einen Gemini-Key hinterlegen.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: WATCHLIST -->
+    <section id="panel-watchlist" class="tab-panel" role="tabpanel" aria-labelledby="tab-watchlist" hidden>
+      <div class="section-head watchlist-head">
+        <div>
+          <h1 data-i18n-html="watchlistH1">Deine <span>Merkliste</span></h1>
+          <p class="section-meta" id="watchlistMeta">Gespeicherte Filme und Serien – lokal in deinem Browser gesichert, mit Live-Verfügbarkeit.</p>
+        </div>
+        <button type="button" class="ghost-btn" id="clearWatchlistBtn" data-i18n="watchlistClearAll" hidden>Alle entfernen</button>
+      </div>
+      <div id="watchlistGrid" class="results-grid"></div>
+      <div id="watchlistEmpty" class="empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 data-i18n="watchlistEmptyTitle">Noch nichts gemerkt</h3>
+        <p data-i18n="watchlistEmptyBody">Klicke bei einem Film oder einer Serie auf das Lesezeichen, um ihn hier für später zu speichern.</p>
+        <button type="button" class="primary-btn" id="goToSearchFromWatchlist" data-i18n="watchlistEmptyBtn">Jetzt suchen</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n-html="footerHtml">Streaming-Daten live via <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">JustWatch</a> · Beschreibungssuche über <a href="https://de.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> &amp; JustWatch · Alle Links öffnen den jeweiligen Anbieter direkt.</p>
+  </footer>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-panel detail-modal-panel">
+      <button type="button" class="modal-close" id="closeDetailModal" aria-label="Schließen" data-i18n-aria="closeAria">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="detailModalContent"></div>
+    </div>
+  </div>
+
+  <!-- MY SERVICES MODAL -->
+  <div class="modal-backdrop" id="servicesModal" role="dialog" aria-modal="true" aria-labelledby="servicesModalTitle" hidden>
+    <div class="modal-panel compact-modal-panel">
+      <div class="compact-modal-head">
+        <div>
+          <h2 id="servicesModalTitle" data-i18n="servicesHeading">Meine Streaming-Dienste</h2>
+          <p data-i18n="servicesDesc">Wähle deine Abos aus. Passende Angebote werden hervorgehoben und du kannst direkt danach filtern.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeServicesModal" aria-label="Schließen" data-i18n-aria="closeAria">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="servicesChecklist" class="services-checklist"></div>
+      <div class="compact-modal-footer">
+        <button type="button" class="ghost-btn" id="clearMyServicesBtn" data-i18n="servicesClear">Auswahl leeren</button>
+        <button type="button" class="primary-btn" id="saveMyServicesBtn" data-i18n="doneBtn">Fertig</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" hidden>
+    <div class="modal-panel compact-modal-panel">
+      <div class="compact-modal-head">
+        <div>
+          <h2 id="settingsModalTitle" data-i18n="settingsHeading">Einstellungen</h2>
+          <p data-i18n="settingsDesc">Optionale Erweiterungen. Die App läuft komplett ohne API-Key.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeSettingsModal" aria-label="Schließen" data-i18n-aria="closeAria">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="settings-body">
+        <div class="field-group">
+          <label for="geminiKeyInput" data-i18n="geminiLabel">Optionaler Gemini API-Key (KI-Beschreibungssuche)</label>
+          <input type="password" id="geminiKeyInput" placeholder="AIza…" autocomplete="off" />
+          <p class="field-help" data-i18n-html="geminiHelp">Wird ausschließlich lokal in deinem Browser (<code>localStorage</code>) gespeichert. Wenn eingetragen, hilft Gemini beim Erkennen selbst sehr vager Filmbeschreibungen – die Streaming-Links kommen weiterhin live über JustWatch.</p>
+        </div>
+
+        <div class="field-group">
+          <label data-i18n="cacheLabel">Cache &amp; lokale Daten</label>
+          <div class="settings-row">
+            <span class="field-help" data-i18n="cacheHelp">Gespeicherte Suchergebnisse im Arbeitsspeicher leeren, um absolut frische Streaming-Links abzurufen.</span>
+            <button type="button" class="ghost-btn" id="clearCacheBtn" data-i18n="clearCacheBtn">Cache leeren</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compact-modal-footer">
+        <button type="button" class="ghost-btn" id="removeGeminiKeyBtn" data-i18n="removeKeyBtn">Key entfernen</button>
+        <button type="button" class="primary-btn" id="saveSettingsBtn" data-i18n="saveBtn">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/i18n.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/description-search.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
